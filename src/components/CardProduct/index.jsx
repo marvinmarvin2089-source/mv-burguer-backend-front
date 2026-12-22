@@ -1,3 +1,4 @@
+
 import PropTypes from 'prop-types';
 
 import { useCart } from '../../hooks/UseCart';
@@ -5,17 +6,15 @@ import { useCart } from '../../hooks/UseCart';
 import { Container, CardImage } from './styles';
 
 import { CartButton } from '../CartButton';
-import { API_URL } from '../../services/api';
-
 
 export function CardProduct({ product }) {
     const { putProductInCart } = useCart();
-    
+
     return (
         <Container>
 
             <CardImage
-                src={`${API_URL}/products-files/${product.path}`}
+                src={product.url}
                 alt={product.name}
             />
 
@@ -23,11 +22,11 @@ export function CardProduct({ product }) {
                 <p>{product.name}</p>
 
                 <strong>
-                     {product.currencyValue}
+                    {product.currencyValue}
                 </strong>
             </div>
 
-           <CartButton onClick={() => putProductInCart(product)}>Adicionar ao Carrinho</CartButton>
+            <CartButton onClick={() => putProductInCart(product)}>Adicionar ao Carrinho</CartButton>
 
         </Container>
     );
