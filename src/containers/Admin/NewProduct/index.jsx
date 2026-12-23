@@ -1,3 +1,4 @@
+import { toCents } from '../../../utils/formatPrice';
 import { Controller, useForm } from "react-hook-form"
 import { yupResolver } from "@hookform/resolvers/yup"
 import * as yup from "yup"
@@ -52,7 +53,7 @@ const schema = yup.object({
     )
     .test(
       'type',
-      'Carregue apenas imagens PNG, SVG e JPEG',
+      'Carregue apenas imagens PNG, WebP e JPEG',
       (value) => {
         return (
           value &&
@@ -60,7 +61,7 @@ const schema = yup.object({
           (
             value[0].type === 'image/jpeg' ||
             value[0].type === 'image/png' ||
-            value[0].type === 'image/svg+xml'
+            value[0].type === 'image/webp'
           )
         );
       }
@@ -83,7 +84,7 @@ export function NewProduct() {
 
     }
 
-    loadCategories();
+    loadCategories().catch(() => toast.error('Falha ao carregar os dados. Tente novamente.'));
   }, []);
 
   const {
@@ -102,16 +103,16 @@ export function NewProduct() {
     const productFormData = new FormData();
 
     productFormData.append('name', data.name);
-    productFormData.append('price', data.price);
+    productFormData.append('price', toCents(data.price));
     productFormData.append('category_id', data.category.id);
     productFormData.append('file', data.file[0]);
     productFormData.append('offer', data.offer);
 
-    await toast.promise(api.post('/products', productFormData), {
+    try { await toast.promise(api.post('/products', productFormData), {
       pending: 'Adicionando o produto...',
       success: 'Produto criado com sucesso!',
       error: 'Falha ao adicionar o produto, tente novamente!'
-    });
+    }); } catch { return; }
 
     setTimeout(() => {
       navigate('/admin/produtos');
@@ -130,8 +131,8 @@ export function NewProduct() {
         </InputGroup>
 
         <InputGroup>
-          <Label>Preço</Label>
-          <Input type='number' {...register('price')} />
+          <Label>Preço (R$)</Label>
+          <Input type='number' min='0.01' step='0.01' {...register('price')} />
           <ErrorMessage>{errors?.price?.message}</ErrorMessage>
         </InputGroup>
 
@@ -142,7 +143,7 @@ export function NewProduct() {
             <input
               type='file'
               {...fileRegister}
-              accept='image/png, image/svg+xml, image/jpeg'
+              accept='image/png, image/webp, image/jpeg'
               onChange={(event) => {
                 setFileName(event.target.files[0]?.name);
                 fileRegister.onChange(event);

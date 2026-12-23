@@ -1,3 +1,4 @@
+import { toast } from 'react-toastify';
 import { useEffect, useState } from 'react';
 import { api } from '../../services/api';
 import { formatPrice } from '../../utils/formatPrice';
@@ -57,9 +58,9 @@ export function Menu() {
       setProducts(newProducts);
     }
 
-    loadCategories();
+    loadCategories().catch(() => toast.error('Falha ao carregar os dados. Tente novamente.'));
 
-    loadProducts();
+    loadProducts().catch(() => toast.error('Falha ao carregar os dados. Tente novamente.'));
 
   }, []);
 

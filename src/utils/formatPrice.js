@@ -4,3 +4,4 @@ export const formatPrice = (value) => {
         currency: 'BRL'
     }).format(value / 100);
 }
+export const toCents = value => Math.round(value * 100);

@@ -89,7 +89,12 @@ export const CartProvider = ({ children }) => {
         );
 
         if (clientCartData) {
-            setCatProducts(JSON.parse(clientCartData));
+            try {
+                const items = JSON.parse(clientCartData);
+                if (Array.isArray(items)) setCatProducts(items);
+            } catch {
+                localStorage.removeItem('devburger:cartInfo');
+            }
         }
     }, []);
 

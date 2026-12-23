@@ -1,3 +1,5 @@
+import { toast } from 'react-toastify';
+import { OrderImage } from '../../../components/OrderImage';
 import PropTypes from 'prop-types';
 import Box from '@mui/material/Box';
 import Collapse from '@mui/material/Collapse';
@@ -13,13 +15,14 @@ import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import { useState } from 'react';
 import { formatDate } from '../../../utils/formatDate';
 import { ProductImage, SelectStatus } from './styles'
-import { orderStatusOptions } from './orderStatus';
+import { orderStatusOptions, nextStatuses } from './orderStatus';
 import { api } from '../../../services/api';
 
-export function Row({ row, setOrders, orders }) {
+export function Row({ row, setOrders }) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false)
 
+  const allowed = nextStatuses[row.status] ?? [];
   const currentStatus =
     orderStatusOptions.find(
       (option) => option.value === row.status
@@ -31,13 +34,9 @@ export function Row({ row, setOrders, orders }) {
       setLoading(true);
       await api.put(`/orders/${id}`, { status });
 
-      const newOrders = orders.map((order) => order.id === id ? { ...order, status } : order
-      );
-
-      setOrders(newOrders);
-
+      setOrders(current => current.map(order => order.id === id ? { ...order, status } : order));
     } catch (err) {
-      console.error(err);
+      toast.error(err.response?.status === 401 ? 'Entre novamente para atualizar o pedido.' : 'Não foi possível atualizar o pedido. Confira o status e tente novamente.');
     } finally {
       setLoading(false)
     }
@@ -62,7 +61,7 @@ export function Row({ row, setOrders, orders }) {
         <TableCell>{formatDate(row.date)}</TableCell>
         <TableCell>
           <SelectStatus
-            options={orderStatusOptions.filter((option) => option.id !== 0)}
+            options={orderStatusOptions.filter((option) => allowed.includes(option.value))}
             value={currentStatus}
             getOptionLabel={(option) => option.label}
             getOptionValue={(option) => String(option.id)}
@@ -72,7 +71,7 @@ export function Row({ row, setOrders, orders }) {
                 newStatusOrder(row.orderId, option.value);
               }
             }}
-            isLoading={loading}
+            isLoading={loading} isDisabled={loading || !allowed.length}
             menuPortalTarget={document.body}
           />
         </TableCell>
@@ -114,7 +113,7 @@ export function Row({ row, setOrders, orders }) {
                       <TableCell>{product.name}</TableCell>
                       <TableCell>{product.category}</TableCell>
                       <TableCell>
-                        <ProductImage src={product.url} alt={product.name} />
+                        <OrderImage as={ProductImage} product={product} />
                       </TableCell>
                     </TableRow>
                   ))}
@@ -129,7 +128,7 @@ export function Row({ row, setOrders, orders }) {
 }
 
 Row.propTypes = {
-  orders: PropTypes.array.isRequired,
+
   setOrders: PropTypes.func.isRequired,
   row: PropTypes.shape({
     orderId: PropTypes.number.isRequired,
@@ -142,7 +141,7 @@ Row.propTypes = {
         name: PropTypes.string.isRequired,
         price: PropTypes.number.isRequired,
         quantity: PropTypes.number.isRequired,
-        url: PropTypes.string.isRequired,
+        url: PropTypes.string,
       }),
     ).isRequired,
     status: PropTypes.string.isRequired,

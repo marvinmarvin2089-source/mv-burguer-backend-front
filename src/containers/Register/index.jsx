@@ -71,6 +71,7 @@ export function Register() {
                     Crie sua conta
                 </Title>
                 <Form onSubmit={handleSubmit(onSubmit)}>
+                    <p role="note">Demonstração. Use dados fictícios e uma senha exclusiva para este teste.</p>
 
                     <InputContainer>
                         <label>Nome</label>

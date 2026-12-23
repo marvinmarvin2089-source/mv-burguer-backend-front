@@ -1,3 +1,5 @@
+import { toast } from 'react-toastify';
+import { imageProps } from '../../../utils/image';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
 import TableContainer from '@mui/material/TableContainer';
@@ -24,7 +26,7 @@ export function Products() {
                 setProducts(data);
             }
     
-            loadProducts();
+            loadProducts().catch(() => toast.error('Falha ao carregar os dados. Tente novamente.'));
         }, []);
 
         function isOffer(offer) {
@@ -63,7 +65,7 @@ export function Products() {
               </TableCell>
               <TableCell align="center">{formatPrice(product.price)}</TableCell>
               <TableCell align="center">{isOffer(product.offer)}</TableCell>
-              <TableCell align="center"><ProductImage src={product.url} /></TableCell>
+              <TableCell align="center"><ProductImage {...imageProps(product.url)} /></TableCell>
               <TableCell align="center">
                 <EditButton onClick={() => editProduct(product)}>
                 <PencilIcon />

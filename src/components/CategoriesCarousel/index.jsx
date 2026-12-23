@@ -1,3 +1,5 @@
+import { toast } from 'react-toastify';
+import { imageProps } from '../../utils/image';
 import { useEffect, useState } from 'react';
 
 import { Swiper, SwiperSlide } from 'swiper/react';
@@ -28,7 +30,7 @@ export function CategoriesCarousel() {
             setCategories(data);
         }
 
-        loadCategories();
+        loadCategories().catch(() => toast.error('Falha ao carregar os dados. Tente novamente.'));
     }, []);
 
     const categoriesForCarousel =
@@ -66,7 +68,7 @@ export function CategoriesCarousel() {
                     >
                         <ContainerItems>
                             <img
-                                src={category.url}
+                                {...imageProps(category.url)}
                                 alt={category.name}
                             />
                             <CategoryButton

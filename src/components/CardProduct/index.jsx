@@ -1,3 +1,4 @@
+import { imageProps } from '../../utils/image';
 
 import PropTypes from 'prop-types';
 
@@ -14,7 +15,7 @@ export function CardProduct({ product }) {
         <Container>
 
             <CardImage
-                src={product.url}
+                {...imageProps(product.url)}
                 alt={product.name}
             />
 
