@@ -1,3 +1,5 @@
+import { startCheckout } from '../../services/checkout';
+import { useUser } from '../../hooks/UseUser';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -13,7 +15,9 @@ export function CartResume() {
 
     const navigate = useNavigate();
 
-    const { cartProducts, clearCart } = useCart();
+    const { userInfo } = useUser();
+    const [busy,setBusy] = useState(false);
+    const { cartProducts } = useCart();
 
     useEffect(() => {
         const sumAllItems = cartProducts.reduce((acc, current) => {
@@ -28,34 +32,22 @@ export function CartResume() {
             return;
         }
 
-        const products = cartProducts.map((product) => {
-            return {
-                id: product.id,
-                quantity: product.quantity,
-                price: product.price,
-            };
-        });
-
+        if (busy) return;
+        if (!userInfo?.id) return navigate('/login');
+        setBusy(true);
         try {
-            const { data } = await api.post('/create-payment-intent', { products });
-
-            navigate('/checkout', {
-                state: data,
-            })
-        } catch(err){
-            toast.error('Erro, tente novamente!', {
-            position: "top-right",
-            autoClose: 5000,
-            hideProgressBar: false,
-            closeOnClick: false,
-            pauseOnHover: true,
-            draggable: true,
-            progress: undefined,
-            theme: "light",
-});
-
+            const data = await startCheckout(api, cartProducts, userInfo.id, sessionStorage);
+            if (['succeeded','processing'].includes(data.status)) {
+                navigate('/complete-payment?checkout=' + data.checkoutId + '&payment_intent=' + data.paymentIntentId);
+            } else {
+                navigate('/checkout', { state: data });
+            }
+        } catch (error) {
+            if (error.response?.status === 401) navigate('/login');
+            else toast.error('Não foi possível abrir o pagamento. Confira Meus pedidos antes de tentar novamente.');
+        } finally {
+            setBusy(false);
         }
-
     };
     return (
         <div>
@@ -73,7 +65,7 @@ export function CartResume() {
             </div>
             
         </Container>
-        <Button onClick={submitOrder}>Finalizar Pedido</Button>
+        <Button disabled={busy} onClick={submitOrder}>Finalizar Pedido</Button>
         </div>
     );
 }

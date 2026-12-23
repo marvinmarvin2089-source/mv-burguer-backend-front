@@ -1,3 +1,4 @@
+import { formatPrice } from '../../utils/formatPrice';
 import { Elements } from "@stripe/react-stripe-js";
 import { useLocation } from "react-router-dom";
 
@@ -9,8 +10,8 @@ export function Checkout() {
 
     const clientSecret = location.state?.clientSecret;
 
-    if (!clientSecret) {
-        return <div>Erro, volte e tente novamente!</div>;
+    if (!stripePromise || !clientSecret || !location.state.checkoutId) {
+        return <div>Pagamento indisponível. Volte ao carrinho ou consulte Meus pedidos.</div>;
     }
 
     return (
@@ -18,7 +19,9 @@ export function Checkout() {
             stripe={stripePromise}
             options={{ clientSecret }}
         >
-            <CheckoutForm />
+            <p role="note">Demonstração sem cobrança ou entrega. Use apenas cartões de teste do Stripe.</p>
+            <p>Total simulado {formatPrice(location.state.amount)}</p>
+            <CheckoutForm checkoutId={location.state.checkoutId} />
         </Elements>
     );
 }
