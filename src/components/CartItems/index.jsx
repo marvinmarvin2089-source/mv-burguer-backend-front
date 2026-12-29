@@ -1,3 +1,4 @@
+import { imageProps } from '../../utils/image';
 import TrashIcon from '../../assets/trash.svg';
 import { useCart } from '../../hooks/UseCart';
 import { formatPrice } from '../../utils/formatPrice';
@@ -22,10 +23,10 @@ export function CartItems() {
                 cartProducts.map((product) => (
                     <Table.Tr key={product.id}>
                         <Table.Td>
-                            <ProductImage src={product.url} />
+                            <ProductImage {...imageProps(product.url)} />
                         </Table.Td>
                         <Table.Td>{product.name}</Table.Td>
-                        <Table.Td>{product.currencyValue}</Table.Td>
+                        <Table.Td>{formatPrice(product.price)}</Table.Td>
                         <Table.Td>
                             <ButtonGroup>
                               <button onClick={() => decreaseProduct(product.id)}>-</button>  

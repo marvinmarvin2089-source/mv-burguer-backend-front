@@ -23,7 +23,11 @@ export const UserProvider = ({ children }) => {
             localStorage.getItem('devburger:userData');
 
         if (userInfoLocalStorage) {
-            setUserInfo(JSON.parse(userInfoLocalStorage));
+            try {
+                setUserInfo(JSON.parse(userInfoLocalStorage) || {});
+            } catch {
+                localStorage.removeItem('devburger:userData');
+            }
         }
     }, []);
 

@@ -1,3 +1,4 @@
+import { toast } from 'react-toastify';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
@@ -13,76 +14,49 @@ import { orderStatusOptions } from './orderStatus';
 
 export function Orders() {
   const [orders, setOrders] = useState([]);
-  const [filteredOrders, setFilteredOrders] = useState([]);
   const [activeStatus, setActiveStatus] = useState(0);
-
-  const [rows, setRows] = useState([]);
 
   useEffect(() => {
     async function loadOrders() {
-      const { data } = await api.get('orders')
+      const { data } = await api.get('orders');
 
       setOrders(data);
-      setFilteredOrders(data);
-
     }
 
-    loadOrders()
+    loadOrders().catch(() =>
+      toast.error('Falha ao carregar os dados. Tente novamente.'),
+    );
   }, []);
-
 
   function createData(order) {
     return {
-      name: order.user.name,
+      name: order.user?.name || 'Cliente',
       orderId: order.id,
       date: order.createdAt,
       status: order.status,
       paymentStatus: order.payment_status,
-      products: order.products,
-
+      products: Array.isArray(order.products)
+        ? order.products.filter(Boolean)
+        : [],
     };
   }
 
-  useEffect(() => {
-    const newRows = filteredOrders.map((order) => createData(order));
-
-    setRows(newRows);
-  }, [filteredOrders])
-
-  function handleStatus(status) {
-    if (status.id === 0) {
-      setFilteredOrders(orders);
-    } else {
-      const newOrders = orders.filter((order) => order.status === status.value);
-
-      setFilteredOrders(newOrders);
-    }
-
-    setActiveStatus(status.id)
-  }
-
-  useEffect(() => {
-    if (activeStatus === 0) {
-      setFilteredOrders(orders);
-    } else {
-      const statusIndex = orderStatusOptions.findIndex((item) => item.id === activeStatus,
-      );
-      const newFilteredOrders = orders.filter((order) => order.status === orderStatusOptions[statusIndex].value,
-      );
-
-      setFilteredOrders(newFilteredOrders);
-    }
-
-  }, [orders, activeStatus])
+  const filter = orderStatusOptions.find((item) => item.id === activeStatus);
+  const rows = orders
+    .filter((order) => !activeStatus || order.status === filter.value)
+    .map(createData);
 
   return (
     <>
       <Filter>
         {orderStatusOptions.map((status) => (
           <FilterOption
-            key={status.id} onClick={() => handleStatus(status)}
-            $isActiveStatus={activeStatus === status.id}>
-            {status.label}</FilterOption>
+            key={status.id}
+            onClick={() => setActiveStatus(status.id)}
+            $isActiveStatus={activeStatus === status.id}
+          >
+            {status.label}
+          </FilterOption>
         ))}
       </Filter>
       <TableContainer
@@ -111,12 +85,7 @@ export function Orders() {
           </TableHead>
           <TableBody>
             {rows.map((row) => (
-              <Row
-                key={row.orderId}
-                row={row}
-                orders={orders}
-                setOrders={setOrders}
-              />
+              <Row key={row.orderId} row={row} setOrders={setOrders} />
             ))}
           </TableBody>
         </Table>
@@ -124,4 +93,3 @@ export function Orders() {
     </>
   );
 }
-

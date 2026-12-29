@@ -1,4 +1,7 @@
 {
+  "git": { "deploymentEnabled": false },
+  "installCommand": "npm ci",
+  "buildCommand": "node scripts/check-demo.js && npm test && npm run lint && npm run build",
   "rewrites": [
     {
       "source": "/(.*)",

@@ -1,3 +1,4 @@
+import { toast } from 'react-toastify';
 import { useEffect, useState } from 'react';
 
 import { Swiper, SwiperSlide } from 'swiper/react';
@@ -28,7 +29,7 @@ export function OffersCarousel() {
             setOffers(productsOnOffer);
         }
 
-        loadProducts();
+        loadProducts().catch(() => toast.error('Falha ao carregar os dados. Tente novamente.'));
     }, []);
 
     return (

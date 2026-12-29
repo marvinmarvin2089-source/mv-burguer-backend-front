@@ -31,32 +31,18 @@ export function Login() {
 
     const onSubmit = async (data) => {
         
-        const { data: userData } = await toast.promise(
-        api.post('/sessions', {
-            email: data.email,
-            password: data.password,
-        }),
-      
-        {
-            pending: 'Verificando suas credenciais... ⏳',
-            success: { 
-                 render() { 
-                    setTimeout(() => {
-                        if (userData?.admin) {
-                            navigate('/admin/pedidos');
-                        } else {
-                             navigate('/');
-                        }
-                    }, 2000);
-                return 'Seja bem-vindo(a) 👌';
-            }, 
-            error: 'Email ou senha incorretos. 🤯' }
-        },
-        
-    );
-
-        putUserData(userData);
-        
+        try {
+            const { data: userData } = await api.post('/sessions', {
+                email: data.email, password: data.password,
+            });
+            putUserData(userData);
+            toast.success('Seja bem-vindo(a)!');
+            navigate(userData.admin ? '/admin/pedidos' : '/');
+        } catch (error) {
+            toast.error([400,401,403].includes(error.response?.status)
+                ? 'Email ou senha incorretos.'
+                : 'Não foi possível entrar. Verifique sua conexão e tente novamente.');
+        }
     };
     return (
         <Container>

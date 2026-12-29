@@ -1,109 +1,78 @@
-import { useState } from "react";
+import { useState } from 'react';
 import {
-    PaymentElement,
-    useElements,
-    useStripe,
-} from "@stripe/react-stripe-js";
-import { toast } from "react-toastify";
-import { useNavigate } from "react-router-dom";
+  PaymentElement,
+  useElements,
+  useStripe,
+} from '@stripe/react-stripe-js';
+import { toast } from 'react-toastify';
+import { useNavigate } from 'react-router-dom';
 
-import { Container } from "./styles";
-import { useCart } from '../../../hooks/UseCart';
-import { api } from "../../../services/api";
+import { Container } from './styles';
+export function CheckoutForm({ checkoutId }) {
+  const navigate = useNavigate();
 
-export function CheckoutForm() {
-    const { cartProducts, clearCart } = useCart();
+  const stripe = useStripe();
+  const elements = useElements();
 
-    const navigate = useNavigate();
+  const [errorMessage, setErrorMessage] = useState('');
+  const [loading, setLoading] = useState(false);
 
-    const stripe = useStripe();
-    const elements = useElements();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
 
-    const [errorMessage, setErrorMessage] = useState("");
-    const [loading, setLoading] = useState(false);
+    if (loading || !stripe || !elements) {
+      return;
+    }
 
-    const handleSubmit = async (event) => {
-        event.preventDefault();
+    setLoading(true);
+    setErrorMessage('');
 
-        if (!stripe || !elements) {
-            return;
-        }
+    try {
+      const { error, paymentIntent } = await stripe.confirmPayment({
+        elements,
+        confirmParams: {
+          return_url: `${window.location.origin}/complete-payment?checkout=${checkoutId}`,
+        },
+        redirect: 'if_required',
+      });
 
-        setLoading(true);
-        setErrorMessage("");
+      if (error) {
+        setErrorMessage(error.message);
+        toast.error(error.message);
+        return;
+      }
 
-        try {
-            const { error, paymentIntent } = await stripe.confirmPayment({
-                elements,
-                confirmParams: {
-                    return_url: `${window.location.origin}/complete-payment`,
-                },
-                redirect: "if_required",
-            });
+      if (['succeeded', 'processing'].includes(paymentIntent?.status)) {
+        navigate(
+          '/complete-payment?checkout=' +
+            checkoutId +
+            '&payment_intent=' +
+            paymentIntent.id,
+          { replace: true },
+        );
+      } else {
+        toast.info('Pagamento ainda não confirmado. Consulte Meus pedidos.');
+      }
+    } catch {
+      setErrorMessage(
+        'Não foi possível confirmar o pagamento. Confira Meus pedidos antes de tentar novamente.',
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
-            if (error) {
-                setErrorMessage(error.message);
-                toast.error(error.message);
-                return;
-            }
+  return (
+    <Container>
+      <form onSubmit={handleSubmit}>
+        <PaymentElement />
 
+        {errorMessage && <p className="error-message">{errorMessage}</p>}
 
-            if (paymentIntent?.status === "succeeded") {
-                const products = cartProducts.map((product) => {
-                    return {
-                        id: product.id,
-                        quantity: product.quantity,
-                    };
-                });
-
-                const { status } = await api.post(
-                    "/orders",
-                    { products, paymentIntentId: paymentIntent.id },
-                    {
-                        validateStatus: () => true,
-                    }
-                );
-
-                if (status === 200 || status === 201) {
-                    toast.success("Pedido realizado com sucesso! 👌");
-
-                    clearCart();
-
-                    navigate(
-                        `/complete-payment?payment_intent=${paymentIntent.id}`
-                    );
-                } else if (status === 409) {
-                    toast.error(
-                        "Falha ao realizar pedido! Tente novamente. 😔"
-                    );
-                } else {
-                    throw new Error("Erro ao realizar pedido");
-                }
-            } else {
-                toast.error("Pagamento não foi concluído.");
-            }
-        } catch (error) {
-            console.error(error);
-
-            toast.error("😧 Falha no Sistema! Tente novamente");
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    return (
-        <Container>
-            <form onSubmit={handleSubmit}>
-                <PaymentElement />
-
-                {errorMessage && (
-                    <p className="error-message">{errorMessage}</p>
-                )}
-
-                <button disabled={!stripe || loading}>
-                    {loading ? "Processando..." : "Pagar"}
-                </button>
-            </form>
-        </Container>
-    );
+        <button disabled={!stripe || loading}>
+          {loading ? 'Processando...' : 'Pagar'}
+        </button>
+      </form>
+    </Container>
+  );
 }

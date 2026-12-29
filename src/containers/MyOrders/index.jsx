@@ -1,3 +1,4 @@
+import { OrderImage } from '../../components/OrderImage';
 import { useCallback, useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useUser } from '../../hooks/UseUser';
@@ -74,7 +75,8 @@ function OrderTimeline({ status }) {
 }
 
 function OrderCardContent({ order }) {
-  const subtotal = (order.products ?? []).reduce(
+  const products = Array.isArray(order.products) ? order.products.filter(Boolean) : [];
+  const subtotal = products.reduce(
     (sum, product) => sum + Number(product.price) * Number(product.quantity),
     0,
   );
@@ -94,9 +96,9 @@ function OrderCardContent({ order }) {
 
       <ProductList>
         <h3>Itens do pedido</h3>
-        {order.products?.map((product) => (
+        {products.map((product) => (
           <ProductRow key={`${order.id}-${product.id}`}>
-            <ProductImage src={product.url} alt="" />
+            <OrderImage as={ProductImage} product={product} />
             <ProductInfo>
               <strong>{product.name}</strong>
               <span>{formatPrice(product.price)} cada</span>

@@ -30,3 +30,9 @@ export const orderStatusOptions = [
     label: 'Cancelado',
   },
 ];
+
+export const nextStatuses = {
+  'Pedido recebido': ['Em preparação', 'Cancelado'],
+  'Em preparação': ['A caminho', 'Cancelado'],
+  'A caminho': ['Entregue'],
+};

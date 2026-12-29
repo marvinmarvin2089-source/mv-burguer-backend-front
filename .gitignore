@@ -16,6 +16,17 @@ dist-ssr
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.dump
+*.backup
+*.bak
+*.sql.gz
+/.stripe/
+/.vercel/
+/backups/
 
 # Editor directories and files
 .vscode/*

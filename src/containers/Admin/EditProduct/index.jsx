@@ -1,8 +1,9 @@
+import { toCents } from '../../../utils/formatPrice';
 import { Controller, useForm } from "react-hook-form"
 import { yupResolver } from "@hookform/resolvers/yup"
 import * as yup from "yup"
 import { ImageIcon } from "@phosphor-icons/react"
-import { useLocation, useNavigate } from "react-router-dom"
+import { Navigate, useLocation, useNavigate } from "react-router-dom"
 
 import { useEffect, useState } from "react";
 import { api } from "../../../services/api";
@@ -39,9 +40,7 @@ export function EditProduct() {
 
     const navigate = useNavigate();  
 
-  const {
-    state: { product },
-} = useLocation();
+  const product = useLocation().state?.product;
  
 
   useEffect(() => {
@@ -53,7 +52,7 @@ export function EditProduct() {
 
     }
 
-    loadCategories();
+    loadCategories().catch(() => toast.error('Falha ao carregar os dados. Tente novamente.'));
   }, []);
 
   const {
@@ -65,6 +64,7 @@ export function EditProduct() {
     resolver: yupResolver(schema),
   });
 
+  if (!product) return <Navigate to='/admin/produtos' replace />;
   const fileRegister = register('file');
 
 
@@ -72,7 +72,7 @@ export function EditProduct() {
   const productFormData = new FormData();
 
   productFormData.append('name', data.name);
-  productFormData.append('price', data.price * 100);
+  productFormData.append('price', toCents(data.price));
   productFormData.append('category_id', data.category.id);
   productFormData.append('offer', data.offer);
 
@@ -80,16 +80,16 @@ export function EditProduct() {
     productFormData.append('file', data.file[0]);
   }
 
-  await toast.promise(
+  try { await toast.promise(
     api.put(`/products/${product.id}`, productFormData),
     {
       pending: 'Editando o produto...',
       success: 'Produto editado com sucesso!',
       error: 'Falha ao editar o produto, tente novamente!',
     }
-  );
+  ); } catch { return; }
 
-  setTimeout(() => {
+    setTimeout(() => {
     navigate('/admin/produtos');
   }, 2000);
 
@@ -107,8 +107,8 @@ export function EditProduct() {
         </InputGroup>
 
         <InputGroup>
-          <Label>Preço</Label>
-          <Input type='number' {...register('price')} 
+          <Label>Preço (R$)</Label>
+          <Input type='number' min='0.01' step='0.01' {...register('price')}
           defaultValue={product.price / 100}
           />
           <ErrorMessage>{errors?.price?.message}</ErrorMessage>
@@ -121,7 +121,7 @@ export function EditProduct() {
             <input
               type='file'
               {...fileRegister}
-              accept='image/png, image/svg+xml, image/jpeg'
+              accept='image/png, image/webp, image/jpeg'
               onChange={(event) => {
                 setFileName(event.target.files[0]?.name);
                 fileRegister.onChange(event);
