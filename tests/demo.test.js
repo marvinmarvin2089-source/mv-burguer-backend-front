@@ -2,6 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateDemo } from '../scripts/demo-env.js';
 
+const isolated = { VITE_API_URL: 'https://catalog.example.org', VITE_CHECKOUT_ENABLED: 'false' };
+test('Aceita API independente sem Stripe e recusa configurações misturadas', () => {
+  assert.doesNotThrow(() => validateDemo(isolated));
+  for (const changes of [
+    { VITE_API_URL: 'https://mvburguerback.onrender.com' },
+    { VITE_API_URL: 'https://user:pass@catalog.example.org' },
+    { VITE_API_URL: 'https://catalog.example.org/path' },
+    { VITE_CHECKOUT_ENABLED: 'true' },
+    { VITE_STRIPE_PUBLISHABLE_KEY: 'pk_test_' + '0'.repeat(24) },
+  ]) assert.throws(() => validateDemo({ ...isolated, ...changes }));
+});
+
 const demo = {
   VITE_API_URL: 'https://mvburguerback.onrender.com',
   VITE_STRIPE_PUBLISHABLE_KEY: 'pk_test_' + '0'.repeat(24),

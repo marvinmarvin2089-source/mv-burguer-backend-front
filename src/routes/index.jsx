@@ -53,6 +53,8 @@ const Products = lazy(() =>
     default: module.Products,
   })),
 );
+import { checkoutEnabled } from '../config/checkout';
+import { DemoNotice } from '../components/DemoNotice';
 import { UserLayout } from '../layouts/UserLayout';
 import { AdminLayout } from '../layouts/AdminLayout';
 
@@ -64,8 +66,8 @@ export function Router() {
           <Route path="/" element={<Home />} />
           <Route path="/cardapio" element={<Menu />} />
           <Route path="/carrinho" element={<Cart />} />
-          <Route path="/checkout" element={<Checkout />} />
-          <Route path="/complete-payment" element={<CompletePayment />} />
+          <Route path="/checkout" element={checkoutEnabled ? <Checkout /> : <DemoNotice />} />
+          <Route path="/complete-payment" element={checkoutEnabled ? <CompletePayment /> : <DemoNotice />} />
           <Route path="/meus-pedidos" element={<MyOrders />} />
         </Route>
 

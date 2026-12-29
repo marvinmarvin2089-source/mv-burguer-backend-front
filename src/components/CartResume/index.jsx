@@ -1,3 +1,5 @@
+import { checkoutEnabled } from '../../config/checkout';
+import { DemoNotice } from '../DemoNotice';
 import { startCheckout } from '../../services/checkout';
 import { useUser } from '../../hooks/UseUser';
 import { useEffect, useState } from 'react';
@@ -32,7 +34,7 @@ export function CartResume() {
             return;
         }
 
-        if (busy) return;
+        if (!checkoutEnabled || busy) return;
         if (!userInfo?.id) return navigate('/login');
         setBusy(true);
         try {
@@ -65,7 +67,7 @@ export function CartResume() {
             </div>
             
         </Container>
-        <Button disabled={busy} onClick={submitOrder}>Finalizar Pedido</Button>
+        {checkoutEnabled ? <Button disabled={busy} onClick={submitOrder}>Finalizar Pedido</Button> : <DemoNotice />}
         </div>
     );
 }
